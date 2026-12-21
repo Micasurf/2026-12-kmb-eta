@@ -2,196 +2,289 @@
 <html lang="zh-HK">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>家庭 Dashboard</title>
+<!-- PWA 全螢幕 App 設定 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FFFFFF">
-<title>KMB 36 / 46X Test</title>
 <style>
   * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
-    user-select: none;
-    -webkit-user-select: none;
+    user-select: none; /* 防止手指誤選文字，似原生 App */
   }
   body {
-    background: #FFFFFF; color: #000000;
-    font-family: sans-serif; margin: 0; padding: 18px 20px 24px;
-    overscroll-behavior-y: contain;
-  }
-  .topbar {
-    position: sticky; top: 0; z-index: 10;
     background: #FFFFFF;
-    border-bottom: 4px solid #000;
-    padding: 8px 0 10px;
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 10px;
+    color: #000000;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", sans-serif;
+    margin: 0;
+    padding: 18px;
   }
-  .topbar-title { font-size: 22px; font-weight: 900; }
-  .btn-group { display: flex; gap: 8px; }
-  button {
-    background: #000000; color: #FFFFFF;
-    border: 3px solid #000000; border-radius: 8px;
-    padding: 8px 14px; font-size: 18px; font-weight: 800;
+
+  /* 頂部狀態列 */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 5px solid #000;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  .date-block .date {
+    font-size: 38px;
+    font-weight: 900;
+    line-height: 1.05;
+  }
+  .date-block .sub {
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 4px;
+  }
+  .weather-block {
+    text-align: right;
+  }
+  .weather-temp {
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1.05;
+  }
+  .weather-desc {
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 4px;
+  }
+
+  /* 快捷功能列（跳轉去 kmb.html + 手動刷新） */
+  .action-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .btn {
+    flex: 1;
+    border: 3px solid #000;
+    background: #FFF;
+    color: #000;
+    font-size: 20px;
+    font-weight: 900;
+    padding: 12px 10px;
+    text-align: center;
+    text-decoration: none;
     cursor: pointer;
   }
-  button.secondary { background: #FFFFFF; color: #000000; }
-  button:active { opacity: 0.7; }
-
-  .grid {
-    display: flex; gap: 18px; align-items: flex-start; margin-top: 14px;
+  .btn:active {
+    background: #000;
+    color: #FFF;
   }
-  .col { flex: 1; min-width: 0; }
-  .header { border-bottom: 4px solid #000; padding-bottom: 8px; }
-  .header-top { display: flex; justify-content: space-between; align-items: baseline; }
-  .route { font-size: 56px; font-weight: 900; line-height: 1; }
-  .stop-name { font-size: 22px; font-weight: 800; }
-  .boarding-stop { font-size: 18px; margin-top: 4px; font-weight: 700; }
 
-  .eta-box {
-    border: 3px solid #000; margin-top: 14px; padding: 14px 16px;
+  /* 主內容兩欄排版（適合 Boox 10.3 吋直向） */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 16px;
+    align-items: start;
   }
-  .eta-time { font-size: 54px; font-weight: 900; line-height: 1.05; }
-  .eta-sub { font-size: 21px; font-weight: 700; margin-top: 6px; }
+  @media (max-width: 600px) {
+    .main-grid {
+      grid-template-columns: 1fr; /* 手機直向時自動變單欄 */
+    }
+  }
 
+  /* 卡片樣式 */
+  .card {
+    border: 3px solid #000;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 22px;
+    font-weight: 900;
+    border-bottom: 3px solid #000;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card-badge {
+    font-size: 14px;
+    border: 2px solid #000;
+    padding: 2px 7px;
+  }
+
+  /* 雪櫃食材項目 */
+  .zone-title {
+    font-size: 17px;
+    font-weight: 900;
+    margin: 12px 0 6px 0;
+    padding: 3px 8px;
+    border-left: 6px solid #000;
+    background: #EFEFEF;
+  }
+  .zone-title:first-of-type {
+    margin-top: 2px;
+  }
+  .food-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 4px;
+    border-bottom: 2px dashed #000;
+    font-size: 20px;
+    font-weight: bold;
+  }
+  .food-item:last-child {
+    border-bottom: none;
+  }
+  /* 急食反白標籤（E-Ink 警告最醒目） */
+  .tag {
+    font-size: 15px;
+    font-weight: 900;
+    padding: 3px 8px;
+    border: 2px solid #000;
+    white-space: nowrap;
+  }
+  .tag.urgent {
+    background: #000;
+    color: #FFF;
+  }
+
+  /* 日程 / 備忘 */
+  .list-item {
+    font-size: 19px;
+    font-weight: bold;
+    padding: 8px 0;
+    border-bottom: 2px solid #000;
+    display: flex;
+    gap: 10px;
+  }
+  .list-item:last-child {
+    border-bottom: none;
+  }
+  .time-col {
+    min-width: 65px;
+    font-weight: 900;
+  }
+
+  /* 底部狀態列 */
   .footer {
-    margin-top: 20px; font-size: 17px; font-weight: 700;
-    border-top: 2px solid #000; padding-top: 10px;
+    margin-top: 8px;
+    padding-top: 10px;
+    border-top: 3px solid #000;
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: bold;
   }
-  /* 簡化版全刷閃白遮罩（測試 E-Ink 殘影用） */
-  .flash-overlay {
-    position: fixed; inset: 0; background: #000000;
-    opacity: 0; pointer-events: none; z-index: 99;
-    transition: opacity 0.08s linear;
-  }
-  .flash-overlay.active { opacity: 1; }
 </style>
 </head>
 <body>
 
-<div class="flash-overlay" id="flash"></div>
-
-<div class="topbar">
-  <div class="topbar-title">出門看板 TEST</div>
-  <div class="btn-group">
-    <button class="secondary" id="btn-flash" type="button">清殘影</button>
-    <button id="btn-refresh" type="button">Refresh</button>
-  </div>
-</div>
-
-<div class="grid">
-  <div class="col">
-    <div class="header">
-      <div class="header-top">
-        <div class="route">36</div>
-        <div class="stop-name" id="dest-36">載入中...</div>
-      </div>
-      <div class="boarding-stop" id="stop-36">上車：載入中...</div>
+  <!-- 頂部日期與天氣 -->
+  <div class="top-bar">
+    <div class="date-block">
+      <div class="date" id="today-date">--月--日</div>
+      <div class="sub" id="today-weekday">載入中...</div>
     </div>
-    <div id="list-36"></div>
-  </div>
-
-  <div class="col">
-    <div class="header">
-      <div class="header-top">
-        <div class="route">46X</div>
-        <div class="stop-name" id="dest-46X">載入中...</div>
-      </div>
-      <div class="boarding-stop" id="stop-46X">上車：載入中...</div>
+    <div class="weather-block">
+      <div class="weather-temp">18°–22°C</div>
+      <div class="weather-desc">多雲・測試資料</div>
     </div>
-    <div id="list-46X"></div>
   </div>
-</div>
 
-<div class="footer" id="status">準備更新...</div>
+  <!-- 快捷操作按鈕 -->
+  <div class="action-bar">
+    <a class="btn" href="index.html">🚌 睇 36 / 46X 巴士</a>
+    <button class="btn" onclick="location.reload()">↻ 立即刷新</button>
+  </div>
+
+  <!-- 主版面 -->
+  <div class="main-grid">
+    <!-- 左欄：雪櫃存貨（重點區） -->
+    <div class="card">
+      <div class="card-title">
+        <span>雪櫃存貨 &amp; 到期日</span>
+        <span class="card-badge">測試版</span>
+      </div>
+
+      <div class="zone-title">上格（冷藏）</div>
+      <div class="food-item">
+        <span>鮮奶 (1L)</span>
+        <span class="tag urgent">剩 1 日</span>
+      </div>
+      <div class="food-item">
+        <span>雞蛋 x6</span>
+        <span class="tag">剩 6 日</span>
+      </div>
+
+      <div class="zone-title">保鮮格</div>
+      <div class="food-item">
+        <span>菠菜</span>
+        <span class="tag urgent">今日到期</span>
+      </div>
+      <div class="food-item">
+        <span>三文魚扒</span>
+        <span class="tag urgent">剩 2 日</span>
+      </div>
+      <div class="food-item">
+        <span>硬豆腐</span>
+        <span class="tag">剩 4 日</span>
+      </div>
+
+      <div class="zone-title">冰格（急凍）</div>
+      <div class="food-item">
+        <span>無激素雞翼</span>
+        <span class="tag">剩 25 日</span>
+      </div>
+      <div class="food-item">
+        <span>豬扒 x2</span>
+        <span class="tag">剩 40 日</span>
+      </div>
+    </div>
+
+    <!-- 右欄：今日行程 + 補貨清單 -->
+    <div>
+      <div class="card">
+        <div class="card-title">今日行程</div>
+        <div class="list-item">
+          <span class="time-col">08:00</span>
+          <span>出門搭 36 / 46X</span>
+        </div>
+        <div class="list-item">
+          <span class="time-col">19:30</span>
+          <span>記得清保鮮格菠菜</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">補貨清單</div>
+        <div class="list-item"><span>[ ]</span><span>日本雞蛋</span></div>
+        <div class="list-item"><span>[ ]</span><span>草飼牛油</span></div>
+        <div class="list-item"><span>[ ]</span><span>黑咖啡粉</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>來源：Draft 假數據（未連 Google Sheet）</span>
+    <span id="update-time">更新時間：--:--</span>
+  </div>
 
 <script>
-  const ROUTES = [
-    { route: "36",  stopId: "CA4777DC41555D2C" },
-    { route: "46X", stopId: "1423FCFF61709EAC", destFilter: "美孚" }
-  ];
-
-  const stopNameCache = {};
-  let elapsedSeconds = 0;
-  const MAX_SECONDS = 1800; // 30 分鐘
-
-  async function fetchStopName(item) {
-    if (stopNameCache[item.stopId]) return stopNameCache[item.stopId];
-    const res = await fetch(`https://data.etabus.gov.hk/v1/transport/kmb/stop/${item.stopId}`);
-    const json = await res.json();
-    const name = (json.data && json.data.name_tc) ? json.data.name_tc : "未知站名";
-    stopNameCache[item.stopId] = name;
-    return name;
-  }
-
-  async function fetchRouteETA(item, now) {
-    const stopEl = document.getElementById(`stop-${item.route}`);
-    const destEl = document.getElementById(`dest-${item.route}`);
-    const listEl = document.getElementById(`list-${item.route}`);
-
-    if (!stopNameCache[item.stopId]) {
-      const stopName = await fetchStopName(item);
-      stopEl.innerText = "上車：" + stopName;
-    }
-
-    const res = await fetch(`https://data.etabus.gov.hk/v1/transport/kmb/eta/${item.stopId}/${item.route}/1`);
-    const json = await res.json();
-
-    const buses = (json.data || []).filter(b => {
-      if (!b.eta) return false;
-      if (item.destFilter && (!b.dest_tc || !b.dest_tc.includes(item.destFilter))) return false;
-      return true;
-    });
-
-    if (buses.length > 0) {
-      destEl.innerText = "往 " + buses[0].dest_tc;
-      listEl.innerHTML = buses.slice(0, 3).map((bus, idx) => {
-        const etaDate = new Date(bus.eta);
-        const diffMin = Math.max(0, Math.round((etaDate - now) / 60000));
-        const timeStr = etaDate.toTimeString().slice(0, 5);
-        const etaText = diffMin === 0 ? "即將到達" : `${diffMin} 分鐘到達`;
-        return `
-          <div class="eta-box">
-            <div class="eta-time">${timeStr}</div>
-            <div class="eta-sub">第 ${idx + 1} 班 • ${etaText}${bus.rmk_tc ? ' (' + bus.rmk_tc + ')' : ''}</div>
-          </div>`;
-      }).join("");
-    } else {
-      destEl.innerText = item.destFilter ? `往 ${item.destFilter}` : "無資料";
-      listEl.innerHTML = `<div class="eta-box"><div class="eta-time">--:--</div><div class="eta-sub">暫無班次</div></div>`;
-    }
-  }
-
-  async function fetchAllETA(resetTimer = false) {
-    if (resetTimer) elapsedSeconds = 0;
-    if (elapsedSeconds >= MAX_SECONDS) {
-      document.getElementById("status").innerText = "已達 30 分鐘上限，按「即刻更新」可重啟。";
-      return;
-    }
+  function updateClock() {
     const now = new Date();
-    try {
-      await Promise.all(ROUTES.map(item => fetchRouteETA(item, now)));
-      const remainMin = Math.max(0, Math.ceil((MAX_SECONDS - elapsedSeconds) / 60));
-      document.getElementById("status").innerText =
-        `最後更新: ${now.toTimeString().slice(0, 8)} ｜ 剩餘自動更新: ${remainMin} 分鐘`;
-    } catch (e) {
-      document.getElementById("status").innerText = "連線中，請檢查 Wi-Fi...";
-    }
+    const weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+
+    document.getElementById("today-date").innerText = `${m}月${d}日`;
+    document.getElementById("today-weekday").innerText = weekdays[now.getDay()];
+    document.getElementById("update-time").innerText = `更新時間：${hh}:${mm}`;
   }
-
-  document.getElementById("btn-refresh").addEventListener("click", () => fetchAllETA(true));
-  document.getElementById("btn-flash").addEventListener("click", () => {
-    const el = document.getElementById("flash");
-    el.classList.add("active");
-    setTimeout(() => el.classList.remove("active"), 180);
-  });
-
-  fetchAllETA(true);
-  setInterval(() => {
-    elapsedSeconds += 45;
-    fetchAllETA(false);
-  }, 45000);
+  updateClock();
 </script>
 </body>
 </html>
