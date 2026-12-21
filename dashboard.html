@@ -150,21 +150,52 @@
     color: #FFF;
   }
 
-  /* 日程 / 備忘 */
+  /* 清單 / 已完成巴士線時間表 */
   .list-item {
     font-size: 19px;
     font-weight: bold;
     padding: 8px 0;
     border-bottom: 2px solid #000;
     display: flex;
+    justify-content: space-between;
+    align-items: center;
     gap: 10px;
   }
   .list-item:last-child {
     border-bottom: none;
   }
+  .bus-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .route-pill {
+    display: inline-block;
+    min-width: 54px;
+    text-align: center;
+    border: 2px solid #000;
+    background: #000;
+    color: #FFF;
+    font-weight: 900;
+    padding: 2px 6px;
+  }
   .time-col {
     min-width: 65px;
     font-weight: 900;
+    text-align: right;
+  }
+  .mini-btn {
+    border: 2px solid #000;
+    background: #FFF;
+    color: #000;
+    font-size: 13px;
+    font-weight: 900;
+    padding: 3px 7px;
+    cursor: pointer;
+  }
+  .mini-btn:active {
+    background: #000;
+    color: #FFF;
   }
 
   /* 底部狀態列 */
@@ -243,35 +274,69 @@
       </div>
     </div>
 
-    <!-- 右欄：今日行程 + 補貨清單 -->
+    <!-- 右欄：已完成的巴士線時間表 + 補貨清單 -->
     <div>
       <div class="card">
-        <div class="card-title">今日行程</div>
-        <div class="list-item">
-          <span class="time-col">08:00</span>
-          <span>出門搭 36 / 46X</span>
+        <div class="card-title">
+          <span>已完成巴士線時間表</span>
+          <button class="mini-btn" onclick="resetBusLogs()">重設</button>
         </div>
-        <div class="list-item">
-          <span class="time-col">19:30</span>
-          <span>記得清保鮮格菠菜</span>
-        </div>
+        <div id="completed-bus-list"></div>
       </div>
 
       <div class="card">
         <div class="card-title">補貨清單</div>
-        <div class="list-item"><span>[ ]</span><span>日本雞蛋</span></div>
-        <div class="list-item"><span>[ ]</span><span>草飼牛油</span></div>
-        <div class="list-item"><span>[ ]</span><span>黑咖啡粉</span></div>
+        <div class="list-item"><span>[ ] 日本雞蛋</span><span></span></div>
+        <div class="list-item"><span>[ ] 草飼牛油</span><span></span></div>
+        <div class="list-item"><span>[ ] 黑咖啡粉</span><span></span></div>
       </div>
     </div>
   </div>
 
   <div class="footer">
-    <span>來源：Draft 假數據（未連 Google Sheet）</span>
+    <span>來源：Draft 假數據 + 本機記錄</span>
     <span id="update-time">更新時間：--:--</span>
   </div>
 
 <script>
+  const STORAGE_KEY = "boox_completed_bus_logs_v1";
+  const DEFAULT_BUS_LOGS = [
+    { route: "46X", dir: "往美孚", time: "08:06" },
+    { route: "36",  dir: "往荃灣西", time: "08:42" },
+    { route: "46X", dir: "往美孚", time: "18:19" }
+  ];
+
+  function loadBusLogs() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return DEFAULT_BUS_LOGS;
+  }
+
+  function renderBusLogs() {
+    const logs = loadBusLogs();
+    const container = document.getElementById("completed-bus-list");
+    if (!logs.length) {
+      container.innerHTML = `<div class="list-item"><span>暫無已完成記錄</span><span>--:--</span></div>`;
+      return;
+    }
+    container.innerHTML = logs.map(item => `
+      <div class="list-item">
+        <div class="bus-left">
+          <span class="route-pill">${item.route}</span>
+          <span>${item.dir}</span>
+        </div>
+        <span class="time-col">${item.time}</span>
+      </div>
+    `).join("");
+  }
+
+  function resetBusLogs() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    renderBusLogs();
+  }
+
   function updateClock() {
     const now = new Date();
     const weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
@@ -284,6 +349,8 @@
     document.getElementById("today-weekday").innerText = weekdays[now.getDay()];
     document.getElementById("update-time").innerText = `更新時間：${hh}:${mm}`;
   }
+
+  renderBusLogs();
   updateClock();
 </script>
 </body>
