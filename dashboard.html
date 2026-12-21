@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FFFFFF">
+<title>KMB 36 / 46X Test</title>
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body {
+    background: #FFFFFF; color: #000000;
+    font-family: sans-serif; margin: 0; padding: 18px 20px 24px;
+    overscroll-behavior-y: contain;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: #FFFFFF;
+    border-bottom: 4px solid #000;
+    padding: 8px 0 10px;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px;
+  }
+  .topbar-title { font-size: 22px; font-weight: 900; }
+  .btn-group { display: flex; gap: 8px; }
+  button {
+    background: #000000; color: #FFFFFF;
+    border: 3px solid #000000; border-radius: 8px;
+    padding: 8px 14px; font-size: 18px; font-weight: 800;
+    cursor: pointer;
+  }
+  button.secondary { background: #FFFFFF; color: #000000; }
+  button:active { opacity: 0.7; }
+
+  .grid {
+    display: flex; gap: 18px; align-items: flex-start; margin-top: 14px;
+  }
+  .col { flex: 1; min-width: 0; }
+  .header { border-bottom: 4px solid #000; padding-bottom: 8px; }
+  .header-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .route { font-size: 56px; font-weight: 900; line-height: 1; }
+  .stop-name { font-size: 22px; font-weight: 800; }
+  .boarding-stop { font-size: 18px; margin-top: 4px; font-weight: 700; }
+
+  .eta-box {
+    border: 3px solid #000; margin-top: 14px; padding: 14px 16px;
+  }
+  .eta-time { font-size: 54px; font-weight: 900; line-height: 1.05; }
+  .eta-sub { font-size: 21px; font-weight: 700; margin-top: 6px; }
+
+  .footer {
+    margin-top: 20px; font-size: 17px; font-weight: 700;
+    border-top: 2px solid #000; padding-top: 10px;
+  }
+  /* 簡化版全刷閃白遮罩（測試 E-Ink 殘影用） */
+  .flash-overlay {
+    position: fixed; inset: 0; background: #000000;
+    opacity: 0; pointer-events: none; z-index: 99;
+    transition: opacity 0.08s linear;
+  }
+  .flash-overlay.active { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="flash-overlay" id="flash"></div>
+
+<div class="topbar">
+  <div class="topbar-title">出門看板 TEST</div>
+  <div class="btn-group">
+    <button class="secondary" id="btn-flash" type="button">清殘影</button>
+    <button id="btn-refresh" type="button">即刻更新</button>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="col">
+    <div class="header">
+      <div class="header-top">
+        <div class="route">36</div>
+        <div class="stop-name" id="dest-36">載入中...</div>
+      </div>
+      <div class="boarding-stop" id="stop-36">上車：載入中...</div>
+    </div>
+    <div id="list-36"></div>
+  </div>
+
+  <div class="col">
+    <div class="header">
+      <div class="header-top">
+        <div class="route">46X</div>
+        <div class="stop-name" id="dest-46X">載入中...</div>
+      </div>
+      <div class="boarding-stop" id="stop-46X">上車：載入中...</div>
+    </div>
+    <div id="list-46X"></div>
+  </div>
+</div>
+
+<div class="footer" id="status">準備更新...</div>
+
+<script>
+  const ROUTES = [
+    { route: "36",  stopId: "CA4777DC41555D2C" },
+    { route: "46X", stopId: "1423FCFF61709EAC", destFilter: "美孚" }
+  ];
+
+  const stopNameCache = {};
+  let elapsedSeconds = 0;
+  const MAX_SECONDS = 1800; // 30 分鐘
+
+  async function fetchStopName(item) {
+    if (stopNameCache[item.stopId]) return stopNameCache[item.stopId];
+    const res = await fetch(`https://data.etabus.gov.hk/v1/transport/kmb/stop/${item.stopId}`);
+    const json = await res.json();
+    const name = (json.data && json.data.name_tc) ? json.data.name_tc : "未知站名";
+    stopNameCache[item.stopId] = name;
+    return name;
+  }
+
+  async function fetchRouteETA(item, now) {
+    const stopEl = document.getElementById(`stop-${item.route}`);
+    const destEl = document.getElementById(`dest-${item.route}`);
+    const listEl = document.getElementById(`list-${item.route}`);
+
+    if (!stopNameCache[item.stopId]) {
+      const stopName = await fetchStopName(item);
+      stopEl.innerText = "上車：" + stopName;
+    }
+
+    const res = await fetch(`https://data.etabus.gov.hk/v1/transport/kmb/eta/${item.stopId}/${item.route}/1`);
+    const json = await res.json();
+
+    const buses = (json.data || []).filter(b => {
+      if (!b.eta) return false;
+      if (item.destFilter && (!b.dest_tc || !b.dest_tc.includes(item.destFilter))) return false;
+      return true;
+    });
+
+    if (buses.length > 0) {
+      destEl.innerText = "往 " + buses[0].dest_tc;
+      listEl.innerHTML = buses.slice(0, 3).map((bus, idx) => {
+        const etaDate = new Date(bus.eta);
+        const diffMin = Math.max(0, Math.round((etaDate - now) / 60000));
+        const timeStr = etaDate.toTimeString().slice(0, 5);
+        const etaText = diffMin === 0 ? "即將到達" : `${diffMin} 分鐘到達`;
+        return `
+          <div class="eta-box">
+            <div class="eta-time">${timeStr}</div>
+            <div class="eta-sub">第 ${idx + 1} 班 • ${etaText}${bus.rmk_tc ? ' (' + bus.rmk_tc + ')' : ''}</div>
+          </div>`;
+      }).join("");
+    } else {
+      destEl.innerText = item.destFilter ? `往 ${item.destFilter}` : "無資料";
+      listEl.innerHTML = `<div class="eta-box"><div class="eta-time">--:--</div><div class="eta-sub">暫無班次</div></div>`;
+    }
+  }
+
+  async function fetchAllETA(resetTimer = false) {
+    if (resetTimer) elapsedSeconds = 0;
+    if (elapsedSeconds >= MAX_SECONDS) {
+      document.getElementById("status").innerText = "已達 30 分鐘上限，按「即刻更新」可重啟。";
+      return;
+    }
+    const now = new Date();
+    try {
+      await Promise.all(ROUTES.map(item => fetchRouteETA(item, now)));
+      const remainMin = Math.max(0, Math.ceil((MAX_SECONDS - elapsedSeconds) / 60));
+      document.getElementById("status").innerText =
+        `最後更新: ${now.toTimeString().slice(0, 8)} ｜ 剩餘自動更新: ${remainMin} 分鐘`;
+    } catch (e) {
+      document.getElementById("status").innerText = "連線中，請檢查 Wi-Fi...";
+    }
+  }
+
+  document.getElementById("btn-refresh").addEventListener("click", () => fetchAllETA(true));
+  document.getElementById("btn-flash").addEventListener("click", () => {
+    const el = document.getElementById("flash");
+    el.classList.add("active");
+    setTimeout(() => el.classList.remove("active"), 180);
+  });
+
+  fetchAllETA(true);
+  setInterval(() => {
+    elapsedSeconds += 45;
+    fetchAllETA(false);
+  }, 45000);
+</script>
+</body>
+</html>
