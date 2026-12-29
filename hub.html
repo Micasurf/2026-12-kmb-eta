@@ -501,11 +501,32 @@
       renderList();
     }
 
+    function parseExpiryDate(dateStr) {
+      if (!dateStr) return null;
+      const s = String(dateStr).trim();
+    
+      let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    
+      m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (m) {
+        const a = Number(m[1]), b = Number(m[2]), y = Number(m[3]);
+        // HK/UK sheets often store DD/MM/YYYY; fall back if month > 12
+        const month = a > 12 ? b : a;
+        const day = a > 12 ? a : b;
+        return new Date(y, month - 1, day);
+      }
+    
+      const d = new Date(s);
+      return isNaN(d) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+    
     function daysUntil(dateStr) {
+      const target = parseExpiryDate(dateStr);
+      if (!target) return null;
       const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const target = new Date(dateStr + "T00:00:00");
-      return Math.round((target - today) / 86400000);
+      const startToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      return Math.round((target - startToday) / 86400000);
     }
 
     function renderList() {
@@ -514,12 +535,19 @@
       document.getElementById("fridgeCount").textContent = urgentCount > 0 ? `(${urgentCount})` : "";
 
       if (currentTab === "fridge") {
-        const items = [...(sheetData.fridge || [])].sort((a, b) => daysUntil(a.expiry) - daysUntil(b.expiry));
+        const items = [...(sheetData.fridge || [])].sort((a, b) => {
+          const da = daysUntil(a.expiry);
+          const db = daysUntil(b.expiry);
+          if (da === null && db === null) return 0;
+          if (da === null) return 1;
+          if (db === null) return -1;
+          return da - db;
+        });
         el.innerHTML = items.map(f => {
           const d = daysUntil(f.expiry);
-          const cls = d <= 1 ? "urgent" : d <= 3 ? "soon" : "";
-          const badgeCls = d <= 1 ? "danger" : d <= 3 ? "warn" : "ok";
-          const txt = d < 0 ? `過期 ${Math.abs(d)}日` : d === 0 ? "今日到期" : `剩 ${d} 日`;
+          const cls = d === null ? "" : d <= 1 ? "urgent" : d <= 3 ? "soon" : "";
+          const badgeCls = d === null ? "ok" : d <= 1 ? "danger" : d <= 3 ? "warn" : "ok";
+          const txt = d === null ? "無到期日" : d < 0 ? `過期 ${Math.abs(d)}日` : d === 0 ? "今日到期" : `剩 ${d} 日`;
           return `
             <div class="list-row ${cls}">
               <div class="list-main">${f.item} ${f.qty ? `<span style="color:var(--muted);font-size:0.8rem;">×${f.qty}</span>` : ""}</div>
