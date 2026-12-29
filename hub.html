@@ -18,10 +18,9 @@
       --warn: #f59e0b;
       --danger: #ef4444;
       --ok: #22c55e;
-      --btn: #334155;
+      --btn: #273549;
     }
 
-    /* 夜間低干擾模式 (23:00 - 06:59 自動套用) */
     body.night {
       --bg: #020617;
       --card: #0b1120;
@@ -29,359 +28,307 @@
       --text: #cbd5e1;
       --muted: #64748b;
       --accent: #0ea5e9;
+      --btn: #111827;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     html, body {
-      height: 100%;
+      min-height: 100dvh;
       width: 100%;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", sans-serif;
-      overflow: hidden;
     }
 
     .app {
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      height: 100dvh;
-      padding: 10px max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
-      gap: 10px;
-    }
-
-    /* 頂部狀態列 */
-    .topbar {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 8px 14px;
-    }
-    .clock-group { display: flex; align-items: baseline; gap: 12px; }
-    .clock { font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.5px; }
-    .date { font-size: 0.95rem; color: var(--muted); }
-    .status-group { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--muted); }
-    .refresh-btn {
-      background: var(--accent);
-      color: #0f172a;
-      border: none;
-      border-radius: 10px;
-      padding: 6px 12px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .refresh-btn:active { opacity: 0.8; }
-
-    /* 主內容雙欄 */
-    .main {
-      display: grid;
-      grid-template-columns: 42% 1fr;
-      gap: 10px;
-      min-height: 0;
+      flex-direction: column;
+      gap: 12px;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
+      border-radius: 16px;
+      padding: 12px 14px;
     }
 
-    .left-col {
-      display: grid;
-      grid-template-rows: auto 1fr;
+    /* 頂部時間與更新 */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 10px;
-      min-height: 0;
     }
+    .clock { font-size: 2.5rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    .date { font-size: 0.92rem; color: var(--muted); margin-top: 4px; }
+    .right-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .last-update { font-size: 0.78rem; color: var(--muted); }
+    .btn-row { display: flex; gap: 8px; }
 
-    .card-title {
-      font-size: 0.85rem;
-      color: var(--muted);
-      font-weight: 600;
-      margin-bottom: 6px;
+    .pill-btn {
+      border: 1px solid var(--card-border);
+      background: var(--btn);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 7px 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-btn.accent { background: var(--accent); color: #0f172a; border-color: transparent; }
+    .pill-btn.warn-dot { border-color: var(--warn); }
+
+    /* 天氣列 */
+    .weather-card {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
     }
-
-    /* 天氣 */
-    .weather-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .temp { font-size: 2.1rem; font-weight: 700; color: var(--accent); }
-    .weather-meta { text-align: right; font-size: 0.88rem; line-height: 1.4; }
+    .temp { font-size: 2.1rem; font-weight: 800; color: var(--accent); }
+    .weather-sub { font-size: 0.86rem; color: var(--muted); }
     .warn-badge {
-      margin-top: 6px;
-      font-size: 0.78rem;
-      color: #fff;
+      margin-top: 4px;
+      font-size: 0.76rem;
       background: var(--danger);
-      padding: 3px 8px;
+      color: #fff;
+      padding: 2px 7px;
       border-radius: 6px;
       display: none;
     }
 
-    /* 巴士 */
-    .bus-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
-    .bus-item {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 6px;
-      background: rgba(255,255,255,0.04);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-    .bus-header {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      width: 100%;
-    }
-    .bus-route {
-      font-size: 1.25rem;
+    /* 主角：Wi-Fi 裝置控制按鈕欄 */
+    .section-title {
+      font-size: 0.84rem;
       font-weight: 700;
-      color: var(--warn);
-      min-width: 44px;
-    }
-    .bus-dest { font-size: 0.78rem; color: var(--muted); }
-    .bus-etas { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
-    .eta-pill {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-      padding: 3px 7px;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 0.86rem;
-      font-variant-numeric: tabular-nums;
-    }
-    .eta-pill.soon { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-
-    /* 右欄分頁清單 */
-    .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
-    .tab-btn {
-      flex: 1;
-      background: rgba(255,255,255,0.05);
       color: var(--muted);
-      border: 1px solid transparent;
-      border-radius: 9px;
-      padding: 6px 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-    .list-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-    .list-row {
+      margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(255,255,255,0.04);
-      border-radius: 9px;
-      padding: 7px 10px;
-      font-size: 0.9rem;
-      gap: 8px;
     }
-    .list-row.urgent { border-left: 4px solid var(--danger); background: rgba(239, 68, 68, 0.12); }
-    .list-row.soon { border-left: 4px solid var(--warn); background: rgba(245, 158, 11, 0.12); }
-    .list-row.done { opacity: 0.45; text-decoration: line-through; }
-    .check-btn {
-      background: transparent;
-      border: 1.5px solid var(--muted);
-      color: var(--ok);
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      flex-shrink: 0;
-      cursor: pointer;
-      font-size: 0.8rem;
-    }
-    .list-main { flex: 1; }
-    .badge {
-      font-size: 0.78rem;
-      padding: 2px 7px;
-      border-radius: 6px;
-      white-space: nowrap;
-      font-weight: 600;
-    }
-    .badge.danger { background: var(--danger); color: #fff; }
-    .badge.warn { background: var(--warn); color: #0f172a; }
-    .badge.ok { background: rgba(34, 197, 94, 0.2); color: #86efac; }
-
-    /* 快速新增列 */
-    .add-bar { display: flex; gap: 6px; margin-top: 8px; }
-    .add-input {
-      flex: 1;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      color: var(--text);
-      font-size: 0.88rem;
-    }
-    .add-btn {
-      background: var(--btn);
-      color: var(--text);
-      border: none;
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
-    /* 加減數量 */
-    .qty-ctrl {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      margin-left: 6px;
-    }
-    .qty-btn {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      border: 1px solid var(--card-border);
-      background: var(--btn);
-      color: var(--text);
-      font-size: 0.9rem;
-      font-weight: 700;
-      line-height: 1;
-      cursor: pointer;
-    }
-    .qty-btn:active { opacity: 0.75; }
-    .qty-val {
-      min-width: 22px;
-      text-align: center;
-      font-size: 0.85rem;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* 底部快捷列 */
-    .dock {
+    .device-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
     }
-    .shortcut-btn {
-      background: var(--card);
+    .device-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 4px;
+      min-height: 76px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--btn);
       border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 9px 6px;
       color: var(--text);
       text-decoration: none;
-      text-align: center;
-      font-size: 0.84rem;
-      font-weight: 600;
+      font-weight: 700;
+    }
+    .device-btn:active { transform: scale(0.98); background: #334155; }
+    .device-icon { font-size: 1.5rem; }
+    .device-name { font-size: 1.05rem; }
+    .device-tag { font-size: 0.75rem; color: var(--muted); font-weight: 500; }
+    .device-btn.full { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; min-height: 58px; }
+
+    /* 巴士卡片 */
+    .bus-list { display: flex; flex-direction: column; gap: 8px; }
+    .bus-item {
+      background: rgba(255,255,255,0.04);
+      border-radius: 12px;
+      padding: 10px 12px;
       display: flex;
-      align-items: center;
-      justify-content: center;
+      flex-direction: column;
       gap: 6px;
     }
-    .shortcut-btn:active { background: var(--btn); }
+    .bus-top { display: flex; align-items: baseline; gap: 8px; }
+    .bus-route { font-size: 1.25rem; font-weight: 800; color: var(--warn); }
+    .bus-dest { font-size: 0.82rem; color: var(--muted); }
+    .bus-etas { display: flex; flex-wrap: wrap; gap: 6px; }
+    .eta-pill {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .eta-pill.soon { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+
+    /* 收合式清單抽屜 */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: flex-end;
+      z-index: 50;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: 100%;
+      max-height: 82dvh;
+      background: var(--card);
+      border-top: 1px solid var(--card-border);
+      border-radius: 22px 22px 0 0;
+      padding: 14px 14px max(18px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; }
+    .tabs { display: flex; gap: 6px; flex: 1; margin-right: 8px; }
+    .tab-btn {
+      flex: 1;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { color: var(--accent); background: rgba(56,189,248,0.16); border-color: var(--accent); }
+    .list-scroll { overflow-y: auto; display: flex; flex-direction: column; gap: 7px; max-height: 46dvh; }
+    .list-row {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.04); border-radius: 10px; padding: 9px 10px; font-size: 0.9rem;
+    }
+    .list-row.urgent { border-left: 4px solid var(--danger); background: rgba(239,68,68,0.14); }
+    .list-row.soon { border-left: 4px solid var(--warn); background: rgba(245,158,11,0.14); }
+    .list-row.done { opacity: 0.45; text-decoration: line-through; }
+    .list-main { flex: 1; }
+    .check-btn, .qty-btn {
+      width: 26px; height: 26px; border-radius: 7px;
+      border: 1px solid var(--card-border); background: var(--btn); color: var(--text); font-weight: 700; cursor: pointer;
+    }
+    .qty-ctrl { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; }
+    .qty-val { min-width: 26px; text-align: center; font-size: 0.84rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .badge { font-size: 0.76rem; padding: 3px 7px; border-radius: 6px; font-weight: 700; white-space: nowrap; }
+    .badge.danger { background: var(--danger); color: #fff; }
+    .badge.warn { background: var(--warn); color: #0f172a; }
+    .badge.ok { background: rgba(34,197,94,0.2); color: #86efac; }
+
+    .add-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+    .add-input {
+      flex: 1; min-width: 120px;
+      background: rgba(255,255,255,0.07); border: 1px solid var(--card-border);
+      border-radius: 10px; padding: 8px 10px; color: var(--text); font-size: 0.9rem;
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- 頂部狀態列 -->
-    <header class="topbar">
-      <div class="clock-group">
+    <header class="card topbar">
+      <div>
         <div class="clock" id="clock">--:--</div>
         <div class="date" id="date">載入中...</div>
       </div>
-      <div class="status-group">
-        <span id="lastUpdate">未同步</span>
-        <button class="refresh-btn" onclick="refreshAll()">↻ 更新</button>
+      <div class="right-meta">
+        <div class="btn-row">
+          <button class="pill-btn warn-dot" id="listsBtn" type="button" onclick="openDrawer()">📋 清單 <span id="fridgeCount"></span></button>
+          <button class="pill-btn accent" type="button" onclick="refreshAll()">↻</button>
+        </div>
+        <div class="last-update" id="lastUpdate">未同步</div>
       </div>
     </header>
 
-    <!-- 主內容區 -->
-    <main class="main">
-      <!-- 左欄：天氣 + 九巴 -->
-      <section class="left-col">
-        <div class="card">
-          <div class="card-title">
-            <span>香港天氣</span>
-            <span id="weatherPlace">--</span>
-          </div>
-          <div class="weather-row">
-            <div class="temp" id="weatherTemp">--°C</div>
-            <div class="weather-meta">
-              <div id="weatherHum">濕度 --%</div>
-              <div id="weatherDesc">--</div>
-            </div>
-          </div>
-          <div class="warn-badge" id="weatherWarn"></div>
-        </div>
+    <!-- 強調區：Wi-Fi 裝置控制按鈕欄 -->
+    <section class="card">
+      <div class="section-title">
+        <span>Wi-Fi 裝置控制</span>
+        <span>Smart Life / 捷徑</span>
+      </div>
+      <div class="device-grid">
+        <a class="device-btn" href="shortcuts://run-shortcut?name=LightOn">
+          <span class="device-icon">💡</span>
+          <span class="device-name">客廳燈</span>
+          <span class="device-tag">Tap-to-Run</span>
+        </a>
+        <a class="device-btn" href="shortcuts://run-shortcut?name=FanToggle">
+          <span class="device-icon">🌀</span>
+          <span class="device-name">風扇</span>
+          <span class="device-tag">開關切換</span>
+        </a>
+        <a class="device-btn" href="shortcuts://run-shortcut?name=ACOn">
+          <span class="device-icon">❄️</span>
+          <span class="device-name">冷氣</span>
+          <span class="device-tag">場景控制</span>
+        </a>
+        <a class="device-btn" href="shortcuts://run-shortcut?name=PlugToggle">
+          <span class="device-icon">🔌</span>
+          <span class="device-name">Wi-Fi 插座</span>
+          <span class="device-tag">電源開關</span>
+        </a>
+        <a class="device-btn full" href="shortcuts://run-shortcut?name=%E5%88%87%E6%8F%9B%20SIM%20%E5%8D%A1">
+          <span style="display:flex;align-items:center;gap:10px;">
+            <span class="device-icon">📶</span>
+            <span class="device-name">切換 SIM 卡</span>
+          </span>
+          <span class="device-tag">HK / CN</span>
+        </a>
+      </div>
+    </section>
 
-        <div class="card">
-          <div class="card-title">
-            <span>九巴實時班次</span>
-            <span style="font-weight:400;">Tap 畫面自動更新</span>
-          </div>
-          <div class="bus-list" id="busList">
-            <div style="color:var(--muted);font-size:0.85rem;">載入班次中...</div>
-          </div>
+    <!-- 天氣 -->
+    <section class="card weather-card">
+      <div>
+        <div class="section-title" style="margin-bottom:2px;">
+          <span>香港天氣 · <span id="weatherPlace">--</span></span>
         </div>
-      </section>
+        <div class="weather-sub" id="weatherMeta">濕度 --% · --</div>
+        <div class="warn-badge" id="weatherWarn"></div>
+      </div>
+      <div class="temp" id="weatherTemp">--°C</div>
+    </section>
 
-      <!-- 右欄：Shopping / To-Do / 食物過期日 -->
-      <section class="card">
+    <!-- 九巴實時 -->
+    <section class="card">
+      <div class="section-title">
+        <span>九巴實時班次</span>
+        <span>喚醒自動更新</span>
+      </div>
+      <div class="bus-list" id="busList">
+        <div class="bus-dest">載入班次中...</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 按下「清單」才顯示的抽屜 -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="if(event.target===this)closeDrawer()">
+    <div class="drawer">
+      <div class="drawer-head">
         <div class="tabs">
-          <button class="tab-btn active" data-tab="fridge" onclick="switchTab('fridge')">雪櫃到期 <span id="fridgeCount"></span></button>
+          <button class="tab-btn active" data-tab="fridge" onclick="switchTab('fridge')">雪櫃到期</button>
           <button class="tab-btn" data-tab="shopping" onclick="switchTab('shopping')">Shopping</button>
           <button class="tab-btn" data-tab="todo" onclick="switchTab('todo')">To-Do</button>
         </div>
-
-        <div class="list-scroll" id="listContent"></div>
-
-        <form class="add-bar" id="addForm" onsubmit="handleAdd(event)">
-          <input class="add-input" id="addInput" type="text" placeholder="食材名稱..." required />
-          <input class="add-input" id="addQty" type="number" min="1" value="1" style="max-width:68px;" aria-label="數量" />
-          <input class="add-input" id="addDate" type="date" style="max-width:132px;" />
-          <button class="add-btn" type="submit">＋ 加入</button>
-        </form>
-      </section>
-    </main>
-
-    <!-- 底部 Smart Life / iOS 捷徑快捷列 -->
-    <footer class="dock">
-      <a class="shortcut-btn" href="shortcuts://run-shortcut?name=LightOn">💡 客廳燈</a>
-      <a class="shortcut-btn" href="shortcuts://run-shortcut?name=FanToggle">🌀 風扇</a>
-      <a class="shortcut-btn" href="shortcuts://run-shortcut?name=ACOn">❄️ 冷氣</a>
-      <a class="shortcut-btn" href="shortcuts://run-shortcut?name=PlugToggle">🔌 Wi-Fi 插座</a>
-      <a class="shortcut-btn" href="shortcuts://run-shortcut?name=切換%20SIM%20卡">📶 切換 SIM</a>
-    </footer>
+        <button class="pill-btn" type="button" onclick="closeDrawer()">✕</button>
+      </div>
+      <div class="list-scroll" id="listContent"></div>
+      <form class="add-bar" id="addForm" onsubmit="handleAdd(event)">
+        <input class="add-input" id="addInput" type="text" placeholder="食材名稱..." required />
+        <input class="add-input" id="addQty" type="number" min="1" value="1" style="max-width:74px;" aria-label="數量" />
+        <input class="add-input" id="addDate" type="date" style="max-width:146px;" />
+        <button class="pill-btn accent" type="submit">＋ 加入</button>
+      </form>
+    </div>
   </div>
 
   <script>
-    // =========================================================
-    // 專屬設定
-    // =========================================================
     const CONFIG = {
-      // 1. Google Apps Script Web App 網址 (ababsurf 帳號部署的 /exec)
       SHEET_API_URL: "https://script.google.com/macros/s/AKfycbyUp5CpF2l3dmB6jsT2f8bHZz0Qz7bqemv9_YrgnDXT2_hKzEPLk2zvHOvFGTOCktaLpA/exec",
-
-      // 2. 沿用 kmb.html 的 Stop ID 與 46X 美孚方向篩選
       BUS_ROUTES: [
         { route: "36",  stopId: "CA4777DC41555D2C", destFilter: "" },
         { route: "46X", stopId: "1423FCFF61709EAC", destFilter: "美孚" }
       ],
-
-      // 3. 天文台分區氣溫站點
       WEATHER_PLACE: "深水埗"
     };
 
@@ -389,62 +336,52 @@
     let currentTab = "fridge";
     let sheetData = { fridge: [], shopping: [], todo: [] };
 
-    // ---------------------------------------------------------
-    // 時鐘與夜間模式
-    // ---------------------------------------------------------
+    function openDrawer() {
+      document.getElementById("drawerBackdrop").classList.add("open");
+      renderList();
+    }
+    function closeDrawer() {
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+
     function updateClock() {
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, "0");
       const mm = String(now.getMinutes()).padStart(2, "0");
       document.getElementById("clock").textContent = `${hh}:${mm}`;
-
       const days = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
-      document.getElementById("date").textContent =
-        `${now.getMonth() + 1}月${now.getDate()}日 ${days[now.getDay()]}`;
-
-      // 23:00 - 06:59 自動開啟夜間低干擾模式
+      document.getElementById("date").textContent = `${now.getMonth() + 1}月${now.getDate()}日 ${days[now.getDay()]}`;
       const h = now.getHours();
       document.body.classList.toggle("night", h >= 23 || h < 7);
     }
 
-    // ---------------------------------------------------------
-    // 香港天文台實時天氣 API
-    // ---------------------------------------------------------
     async function loadWeather() {
       try {
         const res = await fetch("https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc");
         const data = await res.json();
-
-        const tempObj = data.temperature.data.find(t => t.place === CONFIG.WEATHER_PLACE) || data.temperature.data[0];
-        document.getElementById("weatherPlace").textContent = tempObj.place;
-        document.getElementById("weatherTemp").textContent = `${tempObj.value}°C`;
-
+        const t = data.temperature.data.find(x => x.place === CONFIG.WEATHER_PLACE) || data.temperature.data[0];
+        document.getElementById("weatherPlace").textContent = t.place;
+        document.getElementById("weatherTemp").textContent = `${t.value}°C`;
         const hum = data.humidity?.data?.[0]?.value;
-        document.getElementById("weatherHum").textContent = hum != null ? `濕度 ${hum}%` : "濕度 --%";
-
         const desc = data.rainfall?.data?.[0]?.max > 0 ? "有雨" : "大致正常";
-        document.getElementById("weatherDesc").textContent = desc;
-
+        document.getElementById("weatherMeta").textContent = `濕度 ${hum ?? "--"}% · ${desc}`;
         const warnEl = document.getElementById("weatherWarn");
-        if (data.warningMessage && data.warningMessage.length > 0) {
+        if (data.warningMessage?.length) {
           warnEl.style.display = "inline-block";
-          warnEl.textContent = "⚠️ " + data.warningMessage[0].slice(0, 26);
+          warnEl.textContent = "⚠️ " + data.warningMessage[0].slice(0, 32);
         } else {
           warnEl.style.display = "none";
         }
       } catch (e) {
-        document.getElementById("weatherDesc").textContent = "載入失敗";
+        document.getElementById("weatherMeta").textContent = "天氣載入失敗";
       }
     }
 
-    // ---------------------------------------------------------
-    // 九巴 Open Data API（支援站名快取與 46X 美孚方向過濾）
-    // ---------------------------------------------------------
     async function fetchStopName(stopId) {
       if (stopNameCache[stopId]) return stopNameCache[stopId];
       const res = await fetch(`https://data.etabus.gov.hk/v1/transport/kmb/stop/${stopId}`);
       const json = await res.json();
-      const name = json.data && json.data.name_tc ? json.data.name_tc : "未知站名";
+      const name = json.data?.name_tc || "未知站名";
       stopNameCache[stopId] = name;
       return name;
     }
@@ -452,26 +389,20 @@
     async function loadBuses() {
       const container = document.getElementById("busList");
       const now = new Date();
-
-      const results = await Promise.all(CONFIG.BUS_ROUTES.map(async (item) => {
+      const rows = await Promise.all(CONFIG.BUS_ROUTES.map(async (item) => {
         try {
           const [stopName, res] = await Promise.all([
             fetchStopName(item.stopId),
             fetch(`https://data.etabus.gov.hk/v1/transport/kmb/eta/${item.stopId}/${item.route}/1`)
           ]);
           const json = await res.json();
-
           const buses = (json.data || []).filter(b => {
-            if (b.eta === null) return false;
-            if (item.destFilter && (!b.dest_tc || !b.dest_tc.includes(item.destFilter))) return false;
+            if (!b.eta) return false;
+            if (item.destFilter && !String(b.dest_tc || "").includes(item.destFilter)) return false;
             return true;
           });
-
-          const destText = buses.length > 0
-            ? `往 ${buses[0].dest_tc}`
-            : (item.destFilter ? `往 ${item.destFilter}` : "暫無班次");
-
-          const pills = buses.length > 0
+          const destText = buses[0]?.dest_tc ? `往 ${buses[0].dest_tc}` : (item.destFilter ? `往 ${item.destFilter}` : "暫無班次");
+          const pills = buses.length
             ? buses.slice(0, 3).map(bus => {
                 const etaDate = new Date(bus.eta);
                 const diffMin = Math.max(0, Math.round((etaDate - now) / 60000));
@@ -481,73 +412,25 @@
                 return `<span class="eta-pill ${diffMin <= 5 ? "soon" : ""}">${label}</span>`;
               }).join("")
             : `<span class="bus-dest">暫無班次</span>`;
-
-          return `
-            <div class="bus-item">
-              <div class="bus-header">
-                <div class="bus-route">${item.route}</div>
-                <div class="bus-dest">${destText} · ${stopName}</div>
-              </div>
-              <div class="bus-etas">${pills}</div>
-            </div>`;
+          return `<div class="bus-item"><div class="bus-top"><span class="bus-route">${item.route}</span><span class="bus-dest">${destText} · ${stopName}</span></div><div class="bus-etas">${pills}</div></div>`;
         } catch (e) {
-          return `
-            <div class="bus-item">
-              <div class="bus-header">
-                <div class="bus-route">${item.route}</div>
-                <div class="bus-dest">載入失敗</div>
-              </div>
-            </div>`;
+          return `<div class="bus-item"><div class="bus-top"><span class="bus-route">${item.route}</span><span class="bus-dest">載入失敗</span></div></div>`;
         }
       }));
-
-      container.innerHTML = results.join("");
-    }
-
-    // ---------------------------------------------------------
-    // Google Sheets 讀寫 (Shopping / To-Do / Fridge)
-    // ---------------------------------------------------------
-    async function loadSheetData() {
-      if (CONFIG.SHEET_API_URL.startsWith("YOUR_")) return;
-      try {
-        const res = await fetch(CONFIG.SHEET_API_URL);
-        sheetData = await res.json();
-        renderList();
-      } catch (e) {
-        document.getElementById("listContent").innerHTML =
-          `<div style="color:var(--danger);font-size:0.85rem;">Google Sheet 讀取失敗</div>`;
-      }
-    }
-
-    function switchTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll(".tab-btn").forEach(b =>
-        b.classList.toggle("active", b.dataset.tab === tab)
-      );
-      const isFridge = tab === "fridge";
-      document.getElementById("addQty").style.display = isFridge ? "block" : "none";
-      document.getElementById("addDate").style.display = isFridge ? "block" : "none";
-      document.getElementById("addInput").placeholder =
-        isFridge ? "食材名稱..." : tab === "shopping" ? "想買的物品..." : "待辦事項...";
-      renderList();
+      container.innerHTML = rows.join("");
     }
 
     function parseExpiryDate(dateStr) {
       if (!dateStr) return null;
       const s = String(dateStr).trim();
-      if (!s || s.toLowerCase() === "expiry" || s.toLowerCase() === "date") return null;
-
+      if (!s || /^(expiry|date)$/i.test(s)) return null;
       let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
       if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-
       m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
       if (m) {
         const a = Number(m[1]), b = Number(m[2]), y = Number(m[3]);
-        const month = a > 12 ? b : a;
-        const day = a > 12 ? a : b;
-        return new Date(y, month - 1, day);
+        return new Date(y, (a > 12 ? b : a) - 1, a > 12 ? a : b);
       }
-
       const d = new Date(s);
       return isNaN(d) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
     }
@@ -556,41 +439,61 @@
       const target = parseExpiryDate(dateStr);
       if (!target) return null;
       const today = new Date();
-      const startToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-      return Math.round((target - startToday) / 86400000);
+      return Math.round((target - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000);
     }
 
-    function renderList() {
-      const el = document.getElementById("listContent");
-      const fridgeRows = (sheetData.fridge || []).filter(f => {
+    async function loadSheetData() {
+      try {
+        const res = await fetch(CONFIG.SHEET_API_URL);
+        sheetData = await res.json();
+        updateFridgeBadge();
+        renderList();
+      } catch (e) {
+        document.getElementById("listContent").innerHTML = `<div style="color:var(--danger);font-size:0.86rem;">Google Sheet 讀取失敗</div>`;
+      }
+    }
+
+    function updateFridgeBadge() {
+      const rows = (sheetData.fridge || []).filter(f => {
         const item = String(f.item || "").trim().toLowerCase();
         const qty = String(f.qty || "").trim().toLowerCase();
         return item && !(item === "item" && qty === "qty");
       });
+      const urgent = rows.filter(f => { const d = daysUntil(f.expiry); return d !== null && d <= 3; }).length;
+      document.getElementById("fridgeCount").textContent = urgent > 0 ? `(${urgent})` : "";
+    }
 
-      const urgentCount = fridgeRows.filter(f => {
-        const d = daysUntil(f.expiry);
-        return d !== null && d <= 3;
-      }).length;
-      document.getElementById("fridgeCount").textContent = urgentCount > 0 ? `(${urgentCount})` : "";
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      const isFridge = tab === "fridge";
+      document.getElementById("addQty").style.display = isFridge ? "block" : "none";
+      document.getElementById("addDate").style.display = isFridge ? "block" : "none";
+      document.getElementById("addInput").placeholder =
+        isFridge ? "食材名稱..." : tab === "shopping" ? "想買的物品..." : "待辦事項...";
+      renderList();
+    }
 
+    function renderList() {
+      const el = document.getElementById("listContent");
       if (currentTab === "fridge") {
-        const items = [...fridgeRows].sort((a, b) => {
-          const da = daysUntil(a.expiry);
-          const db = daysUntil(b.expiry);
+        const rows = (sheetData.fridge || []).filter(f => {
+          const item = String(f.item || "").trim().toLowerCase();
+          const qty = String(f.qty || "").trim().toLowerCase();
+          return item && !(item === "item" && qty === "qty");
+        }).sort((a, b) => {
+          const da = daysUntil(a.expiry), db = daysUntil(b.expiry);
           if (da === null && db === null) return 0;
           if (da === null) return 1;
           if (db === null) return -1;
           return da - db;
         });
-
-        el.innerHTML = items.map(f => {
+        el.innerHTML = rows.map(f => {
           const d = daysUntil(f.expiry);
           const cls = d === null ? "" : d <= 1 ? "urgent" : d <= 3 ? "soon" : "";
           const badgeCls = d === null ? "ok" : d <= 1 ? "danger" : d <= 3 ? "warn" : "ok";
           const txt = d === null ? "無到期日" : d < 0 ? `過期 ${Math.abs(d)}日` : d === 0 ? "今日到期" : `剩 ${d} 日`;
           const qtyNum = Math.max(1, parseInt(f.qty, 10) || 1);
-
           return `
             <div class="list-row ${cls}">
               <div class="list-main">
@@ -602,16 +505,16 @@
                 </span>
               </div>
               <span class="badge ${badgeCls}">${txt}</span>
-              <button class="check-btn" title="已食完/移除" onclick="completeItem('fridge', ${f.row})">✓</button>
+              <button class="check-btn" type="button" onclick="completeItem('fridge', ${f.row})">✓</button>
             </div>`;
-        }).join("") || `<div style="color:var(--muted);font-size:0.85rem;">雪櫃暫無紀錄</div>`;
+        }).join("") || `<div style="color:var(--muted);">雪櫃暫無紀錄</div>`;
       } else {
         const items = sheetData[currentTab] || [];
         el.innerHTML = items.map(i => `
-          <div class="list-row ${i.done ? 'done' : ''}">
-            <button class="check-btn" onclick="completeItem('${currentTab}', ${i.row})">${i.done ? '✓' : ''}</button>
+          <div class="list-row ${i.done ? "done" : ""}">
+            <button class="check-btn" type="button" onclick="completeItem('${currentTab}', ${i.row})">${i.done ? "✓" : ""}</button>
             <div class="list-main">${i.item}</div>
-          </div>`).join("") || `<div style="color:var(--muted);font-size:0.85rem;">目前無項目</div>`;
+          </div>`).join("") || `<div style="color:var(--muted);">目前無項目</div>`;
       }
     }
 
@@ -622,59 +525,39 @@
       const dateInput = document.getElementById("addDate");
       const val = input.value.trim();
       if (!val) return;
-
-      const qty = currentTab === "fridge" ? String(Math.max(1, parseInt(qtyInput.value, 10) || 1)) : "";
       const payload = {
         action: "add",
         sheet: currentTab,
         item: val,
-        qty,
+        qty: currentTab === "fridge" ? String(Math.max(1, parseInt(qtyInput.value, 10) || 1)) : "",
         expiry: currentTab === "fridge" ? (dateInput.value || "") : ""
       };
-
       input.value = "";
       qtyInput.value = "1";
-
-      await fetch(CONFIG.SHEET_API_URL, {
-        method: "POST",
-        body: JSON.stringify(payload)
-      });
+      await fetch(CONFIG.SHEET_API_URL, { method: "POST", body: JSON.stringify(payload) });
       await loadSheetData();
     }
 
     async function changeQty(row, nextQty) {
-      if (nextQty <= 0) {
-        await completeItem("fridge", row);
-        return;
-      }
+      if (nextQty <= 0) return completeItem("fridge", row);
       const target = (sheetData.fridge || []).find(x => x.row === row);
       if (target) target.qty = String(nextQty);
       renderList();
-
-      await fetch(CONFIG.SHEET_API_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "updateQty", sheet: "fridge", row, qty: String(nextQty) })
-      });
+      await fetch(CONFIG.SHEET_API_URL, { method: "POST", body: JSON.stringify({ action: "updateQty", sheet: "fridge", row, qty: String(nextQty) }) });
       await loadSheetData();
     }
 
     async function completeItem(sheet, row) {
-      await fetch(CONFIG.SHEET_API_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "delete", sheet, row })
-      });
+      await fetch(CONFIG.SHEET_API_URL, { method: "POST", body: JSON.stringify({ action: "delete", sheet, row }) });
       await loadSheetData();
     }
 
-    // ---------------------------------------------------------
-    // 統一刷新（支援「Tap 開螢幕喚醒即刷新」）
-    // ---------------------------------------------------------
     async function refreshAll() {
       updateClock();
       await Promise.all([loadWeather(), loadBuses(), loadSheetData()]);
       const now = new Date();
       document.getElementById("lastUpdate").textContent =
-        `更新於 ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        `更新 ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
     }
 
     document.addEventListener("visibilitychange", () => {
