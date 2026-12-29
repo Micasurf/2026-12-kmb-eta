@@ -1,79 +1,79 @@
 const CONFIG = {
-      // 1. Google Apps Script Web App 網址 (ababsurf 帳號部署的 /exec)
-      SHEET_API_URL: "YOUR_APPS_SCRIPT_WEB_APP_URL",
+  // 1. Google Apps Script Web App 網址 (ababsurf 帳號部署的 /exec)
+  SHEET_API_URL: "YOUR_APPS_SCRIPT_WEB_APP_URL",
 
-      // 2. 沿用 kmb.html 的 Stop ID 與 46X 美孚方向篩選
-      BUS_ROUTES: [
-        { route: "36",  stopId: "CA4777DC41555D2C", destFilter: "" },
-        { route: "46X", stopId: "1423FCFF61709EAC", destFilter: "美孚" }
-      ],
+  // 2. 沿用 kmb.html 的 Stop ID 與 46X 美孚方向篩選
+  BUS_ROUTES: [
+    { route: "36",  stopId: "CA4777DC41555D2C", destFilter: "" },
+    { route: "46X", stopId: "1423FCFF61709EAC", destFilter: "美孚" }
+  ],
 
-      // 3. 天文台分區氣溫站點
-      WEATHER_PLACE: "深水埗"
-    };
+  // 3. 天文台分區氣溫站點
+  WEATHER_PLACE: "深水埗"
+};
 
-    const stopNameCache = {};
+const stopNameCache = {};
 
-    async function fetchStopName(stopId) {
-      if (stopNameCache[stopId]) return stopNameCache[stopId];
-      const res = await fetch(`https://data.etabus.gov.hk/v1/transport/kmb/stop/${stopId}`);
+async function fetchStopName(stopId) {
+  if (stopNameCache[stopId]) return stopNameCache[stopId];
+  const res = await fetch(`https://data.etabus.gov.hk/v1/transport/kmb/stop/${stopId}`);
+  const json = await res.json();
+  const name = json.data && json.data.name_tc ? json.data.name_tc : "未知站名";
+  stopNameCache[stopId] = name;
+  return name;
+}
+
+async function loadBuses() {
+  const container = document.getElementById("busList");
+  const now = new Date();
+
+  const results = await Promise.all(CONFIG.BUS_ROUTES.map(async (item) => {
+    try {
+      const [stopName, res] = await Promise.all([
+        fetchStopName(item.stopId),
+        fetch(`https://data.etabus.gov.hk/v1/transport/kmb/eta/${item.stopId}/${item.route}/1`)
+      ]);
       const json = await res.json();
-      const name = json.data && json.data.name_tc ? json.data.name_tc : "未知站名";
-      stopNameCache[stopId] = name;
-      return name;
+
+      const buses = (json.data || []).filter(b => {
+        if (b.eta === null) return false;
+        if (item.destFilter && (!b.dest_tc || !b.dest_tc.includes(item.destFilter))) return false;
+        return true;
+      });
+
+      const destText = buses.length > 0
+        ? `往 ${buses[0].dest_tc}`
+        : (item.destFilter ? `往 ${item.destFilter}` : "暫無班次");
+
+      const pills = buses.length > 0
+        ? buses.slice(0, 3).map(bus => {
+            const etaDate = new Date(bus.eta);
+            const diffMin = Math.max(0, Math.round((etaDate - now) / 60000));
+            const timeStr = etaDate.toTimeString().slice(0, 5);
+            const rmk = bus.rmk_tc ? ` ${bus.rmk_tc}` : "";
+            const label = diffMin === 0 ? `${timeStr} 即到${rmk}` : `${timeStr} (${diffMin}分)${rmk}`;
+            return `<span class="eta-pill ${diffMin <= 5 ? "soon" : ""}">${label}</span>`;
+          }).join("")
+        : `<span class="bus-dest">暫無班次</span>`;
+
+      return `
+        <div class="bus-item">
+          <div>
+            <div class="bus-route">${item.route}</div>
+            <div class="bus-dest">${destText} · ${stopName}</div>
+          </div>
+          <div class="bus-etas">${pills}</div>
+        </div>`;
+    } catch (e) {
+      return `
+        <div class="bus-item">
+          <div>
+            <div class="bus-route">${item.route}</div>
+            <div class="bus-dest">載入失敗</div>
+          </div>
+        </div>`;
     }
+  }));
 
-    async function loadBuses() {
-      const container = document.getElementById("busList");
-      const now = new Date();
-
-      const results = await Promise.all(CONFIG.BUS_ROUTES.map(async (item) => {
-        try {
-          const [stopName, res] = await Promise.all([
-            fetchStopName(item.stopId),
-            fetch(`https://data.etabus.gov.hk/v1/transport/kmb/eta/${item.stopId}/${item.route}/1`)
-          ]);
-          const json = await res.json();
-
-          const buses = (json.data || []).filter(b => {
-            if (b.eta === null) return false;
-            if (item.destFilter && (!b.dest_tc || !b.dest_tc.includes(item.destFilter))) return false;
-            return true;
-          });
-
-          const destText = buses.length > 0
-            ? `往 ${buses[0].dest_tc}`
-            : (item.destFilter ? `往 ${item.destFilter}` : "暫無班次");
-
-          const pills = buses.length > 0
-            ? buses.slice(0, 3).map(bus => {
-                const etaDate = new Date(bus.eta);
-                const diffMin = Math.max(0, Math.round((etaDate - now) / 60000));
-                const timeStr = etaDate.toTimeString().slice(0, 5);
-                const rmk = bus.rmk_tc ? ` ${bus.rmk_tc}` : "";
-                const label = diffMin === 0 ? `${timeStr} 即到${rmk}` : `${timeStr} (${diffMin}分)${rmk}`;
-                return `<span class="eta-pill ${diffMin <= 5 ? 'soon' : ''}">${label}</span>`;
-              }).join("")
-            : `<span class="bus-dest">暫無班次</span>`;
-
-          return `
-            <div class="bus-item">
-              <div>
-                <div class="bus-route">${item.route}</div>
-                <div class="bus-dest">${destText} · ${stopName}</div>
-              </div>
-              <div class="bus-etas">${pills}</div>
-            </div>`;
-        } catch (e) {
-          return `
-            <div class="bus-item">
-              <div>
-                <div class="bus-route">${item.route}</div>
-                <div class="bus-dest">載入失敗</div>
-              </div>
-            </div>`;
-        }
-      }));
-
-      container.innerHTML = results.join("");
-    }
+  container.innerHTML = results.join("");
+}
