@@ -55,7 +55,6 @@
       padding: 12px 14px;
     }
 
-    /* 頂部時間與更新 */
     .topbar {
       display: flex;
       justify-content: space-between;
@@ -81,7 +80,6 @@
     .pill-btn.accent { background: var(--accent); color: #0f172a; border-color: transparent; }
     .pill-btn.warn-dot { border-color: var(--warn); }
 
-    /* 天氣列 */
     .weather-card {
       display: flex;
       justify-content: space-between;
@@ -100,7 +98,6 @@
       display: none;
     }
 
-    /* 主角：Wi-Fi 裝置控制按鈕欄 */
     .section-title {
       font-size: 0.84rem;
       font-weight: 700;
@@ -134,9 +131,8 @@
     .device-icon { font-size: 1.5rem; }
     .device-name { font-size: 1.05rem; }
     .device-tag { font-size: 0.75rem; color: var(--muted); font-weight: 500; }
-    .device-btn.full { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; min-height: 58px; }
+    .device-btn.full { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; min-height: 62px; }
 
-    /* 巴士卡片 */
     .bus-list { display: flex; flex-direction: column; gap: 8px; }
     .bus-item {
       background: rgba(255,255,255,0.04);
@@ -161,7 +157,6 @@
     }
     .eta-pill.soon { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
 
-    /* 收合式清單抽屜 */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -183,15 +178,16 @@
       gap: 10px;
     }
     .drawer-head { display: flex; justify-content: space-between; align-items: center; }
-    .tabs { display: flex; gap: 6px; flex: 1; margin-right: 8px; }
+    .tabs { display: flex; gap: 5px; flex: 1; margin-right: 8px; flex-wrap: wrap; }
     .tab-btn {
       flex: 1;
+      min-width: 72px;
       background: rgba(255,255,255,0.06);
       color: var(--muted);
       border: 1px solid transparent;
       border-radius: 10px;
-      padding: 8px 6px;
-      font-size: 0.84rem;
+      padding: 7px 6px;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -233,51 +229,60 @@
       </div>
       <div class="right-meta">
         <div class="btn-row">
-          <button class="pill-btn warn-dot" id="listsBtn" type="button" onclick="openDrawer()">📋 清單 <span id="fridgeCount"></span></button>
+          <button class="pill-btn warn-dot" id="listsBtn" type="button" onclick="openDrawer()">📋 清單 <span id="alertCount"></span></button>
           <button class="pill-btn accent" type="button" onclick="refreshAll()">↻</button>
         </div>
         <div class="last-update" id="lastUpdate">未同步</div>
       </div>
     </header>
 
-    <!-- 強調區：Wi-Fi 裝置控制按鈕欄 -->
+    <!-- Wi-Fi 裝置控制按鈕欄 -->
     <section class="card">
       <div class="section-title">
         <span>Wi-Fi 裝置控制</span>
-        <span>Smart Life / 捷徑</span>
+        <span>Smart Life</span>
       </div>
       <div class="device-grid">
-        <a class="device-btn" href="shortcuts://run-shortcut?name=LightOn">
-          <span class="device-icon">💡</span>
-          <span class="device-name">客廳燈</span>
-          <span class="device-tag">Tap-to-Run</span>
-        </a>
-        <a class="device-btn" href="shortcuts://run-shortcut?name=FanToggle">
-          <span class="device-icon">🌀</span>
-          <span class="device-name">風扇</span>
-          <span class="device-tag">開關切換</span>
-        </a>
-        <a class="device-btn" href="shortcuts://run-shortcut?name=ACOn">
-          <span class="device-icon">❄️</span>
-          <span class="device-name">冷氣</span>
-          <span class="device-tag">場景控制</span>
-        </a>
-        <a class="device-btn" href="shortcuts://run-shortcut?name=PlugToggle">
-          <span class="device-icon">🔌</span>
-          <span class="device-name">Wi-Fi 插座</span>
-          <span class="device-tag">電源開關</span>
-        </a>
-        <a class="device-btn full" href="shortcuts://run-shortcut?name=%E5%88%87%E6%8F%9B%20SIM%20%E5%8D%A1">
+        <a class="device-btn full" href="smartlife://">
           <span style="display:flex;align-items:center;gap:10px;">
-            <span class="device-icon">📶</span>
-            <span class="device-name">切換 SIM 卡</span>
+            <span class="device-icon">🔌</span>
+            <span class="device-name">Wi-Fi 插座</span>
           </span>
-          <span class="device-tag">HK / CN</span>
+          <span class="device-tag">開啟 Smart Life App</span>
+        </a>
+        <a class="device-btn" href="shortcuts://run-shortcut?name=Pot">
+          <span class="device-icon">🍲</span>
+          <span class="device-name">Pot</span>
+          <span class="device-tag">拖板開關</span>
+        </a>
+        <a class="device-btn" href="shortcuts://run-shortcut?name=Egg">
+          <span class="device-icon">🥚</span>
+          <span class="device-name">Egg</span>
+          <span class="device-tag">拖板開關</span>
+        </a>
+        <a class="device-btn" href="shortcuts://run-shortcut?name=Laptop">
+          <span class="device-icon">💻</span>
+          <span class="device-name">Laptop</span>
+          <span class="device-tag">拖板開關</span>
+        </a>
+        <a class="device-btn" href="shortcuts://run-shortcut?name=Charger">
+          <span class="device-icon">🔋</span>
+          <span class="device-name">Charger</span>
+          <span class="device-tag">拖板開關</span>
+        </a>
+        <a class="device-btn" href="shortcuts://run-shortcut?name=USB">
+          <span class="device-icon">⚡</span>
+          <span class="device-name">USB</span>
+          <span class="device-tag">拖板開關</span>
+        </a>
+        <a class="device-btn" href="shortcuts://run-shortcut?name=StripAllOff" style="border-color:#ef4444;">
+          <span class="device-icon">⏻</span>
+          <span class="device-name">全關</span>
+          <span class="device-tag">WiFi 拖板</span>
         </a>
       </div>
     </section>
 
-    <!-- 天氣 -->
     <section class="card weather-card">
       <div>
         <div class="section-title" style="margin-bottom:2px;">
@@ -289,7 +294,6 @@
       <div class="temp" id="weatherTemp">--°C</div>
     </section>
 
-    <!-- 九巴實時 -->
     <section class="card">
       <div class="section-title">
         <span>九巴實時班次</span>
@@ -307,6 +311,7 @@
       <div class="drawer-head">
         <div class="tabs">
           <button class="tab-btn active" data-tab="fridge" onclick="switchTab('fridge')">雪櫃到期</button>
+          <button class="tab-btn" data-tab="home" onclick="switchTab('home')">家居到期</button>
           <button class="tab-btn" data-tab="shopping" onclick="switchTab('shopping')">Shopping</button>
           <button class="tab-btn" data-tab="todo" onclick="switchTab('todo')">To-Do</button>
         </div>
@@ -334,7 +339,11 @@
 
     const stopNameCache = {};
     let currentTab = "fridge";
-    let sheetData = { fridge: [], shopping: [], todo: [] };
+    let sheetData = { fridge: [], home: [], shopping: [], todo: [] };
+
+    function isExpiryTab(tab) {
+      return tab === "fridge" || tab === "home";
+    }
 
     function openDrawer() {
       document.getElementById("drawerBackdrop").classList.add("open");
@@ -445,43 +454,55 @@
     async function loadSheetData() {
       try {
         const res = await fetch(CONFIG.SHEET_API_URL);
-        sheetData = await res.json();
-        updateFridgeBadge();
+        const json = await res.json();
+        sheetData = {
+          fridge: json.fridge || [],
+          home: json.home || [],
+          shopping: json.shopping || [],
+          todo: json.todo || []
+        };
+        updateAlertBadge();
         renderList();
       } catch (e) {
         document.getElementById("listContent").innerHTML = `<div style="color:var(--danger);font-size:0.86rem;">Google Sheet 讀取失敗</div>`;
       }
     }
 
-    function updateFridgeBadge() {
-      const rows = (sheetData.fridge || []).filter(f => {
+    function cleanExpiryRows(list) {
+      return (list || []).filter(f => {
         const item = String(f.item || "").trim().toLowerCase();
         const qty = String(f.qty || "").trim().toLowerCase();
         return item && !(item === "item" && qty === "qty");
       });
-      const urgent = rows.filter(f => { const d = daysUntil(f.expiry); return d !== null && d <= 3; }).length;
-      document.getElementById("fridgeCount").textContent = urgent > 0 ? `(${urgent})` : "";
+    }
+
+    function updateAlertBadge() {
+      const allExpiry = [...cleanExpiryRows(sheetData.fridge), ...cleanExpiryRows(sheetData.home)];
+      const urgent = allExpiry.filter(f => {
+        const d = daysUntil(f.expiry);
+        return d !== null && d <= 3;
+      }).length;
+      document.getElementById("alertCount").textContent = urgent > 0 ? `(${urgent})` : "";
     }
 
     function switchTab(tab) {
       currentTab = tab;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      const isFridge = tab === "fridge";
-      document.getElementById("addQty").style.display = isFridge ? "block" : "none";
-      document.getElementById("addDate").style.display = isFridge ? "block" : "none";
+      const isExp = isExpiryTab(tab);
+      document.getElementById("addQty").style.display = isExp ? "block" : "none";
+      document.getElementById("addDate").style.display = isExp ? "block" : "none";
       document.getElementById("addInput").placeholder =
-        isFridge ? "食材名稱..." : tab === "shopping" ? "想買的物品..." : "待辦事項...";
+        tab === "fridge" ? "食材名稱..." :
+        tab === "home" ? "家居用品 / 濾芯..." :
+        tab === "shopping" ? "想買的物品..." : "待辦事項...";
       renderList();
     }
 
     function renderList() {
       const el = document.getElementById("listContent");
-      if (currentTab === "fridge") {
-        const rows = (sheetData.fridge || []).filter(f => {
-          const item = String(f.item || "").trim().toLowerCase();
-          const qty = String(f.qty || "").trim().toLowerCase();
-          return item && !(item === "item" && qty === "qty");
-        }).sort((a, b) => {
+      if (isExpiryTab(currentTab)) {
+        const emptyText = currentTab === "fridge" ? "雪櫃暫無紀錄" : "家居暫無到期紀錄";
+        const rows = cleanExpiryRows(sheetData[currentTab]).sort((a, b) => {
           const da = daysUntil(a.expiry), db = daysUntil(b.expiry);
           if (da === null && db === null) return 0;
           if (da === null) return 1;
@@ -499,15 +520,15 @@
               <div class="list-main">
                 ${f.item}
                 <span class="qty-ctrl">
-                  <button class="qty-btn" type="button" onclick="changeQty(${f.row}, ${qtyNum - 1})">−</button>
+                  <button class="qty-btn" type="button" onclick="changeQty('${currentTab}', ${f.row}, ${qtyNum - 1})">−</button>
                   <span class="qty-val">×${qtyNum}</span>
-                  <button class="qty-btn" type="button" onclick="changeQty(${f.row}, ${qtyNum + 1})">+</button>
+                  <button class="qty-btn" type="button" onclick="changeQty('${currentTab}', ${f.row}, ${qtyNum + 1})">+</button>
                 </span>
               </div>
               <span class="badge ${badgeCls}">${txt}</span>
-              <button class="check-btn" type="button" onclick="completeItem('fridge', ${f.row})">✓</button>
+              <button class="check-btn" type="button" onclick="completeItem('${currentTab}', ${f.row})">✓</button>
             </div>`;
-        }).join("") || `<div style="color:var(--muted);">雪櫃暫無紀錄</div>`;
+        }).join("") || `<div style="color:var(--muted);">${emptyText}</div>`;
       } else {
         const items = sheetData[currentTab] || [];
         el.innerHTML = items.map(i => `
@@ -525,12 +546,13 @@
       const dateInput = document.getElementById("addDate");
       const val = input.value.trim();
       if (!val) return;
+      const isExp = isExpiryTab(currentTab);
       const payload = {
         action: "add",
         sheet: currentTab,
         item: val,
-        qty: currentTab === "fridge" ? String(Math.max(1, parseInt(qtyInput.value, 10) || 1)) : "",
-        expiry: currentTab === "fridge" ? (dateInput.value || "") : ""
+        qty: isExp ? String(Math.max(1, parseInt(qtyInput.value, 10) || 1)) : "",
+        expiry: isExp ? (dateInput.value || "") : ""
       };
       input.value = "";
       qtyInput.value = "1";
@@ -538,12 +560,12 @@
       await loadSheetData();
     }
 
-    async function changeQty(row, nextQty) {
-      if (nextQty <= 0) return completeItem("fridge", row);
-      const target = (sheetData.fridge || []).find(x => x.row === row);
+    async function changeQty(sheet, row, nextQty) {
+      if (nextQty <= 0) return completeItem(sheet, row);
+      const target = (sheetData[sheet] || []).find(x => x.row === row);
       if (target) target.qty = String(nextQty);
       renderList();
-      await fetch(CONFIG.SHEET_API_URL, { method: "POST", body: JSON.stringify({ action: "updateQty", sheet: "fridge", row, qty: String(nextQty) }) });
+      await fetch(CONFIG.SHEET_API_URL, { method: "POST", body: JSON.stringify({ action: "updateQty", sheet, row, qty: String(nextQty) }) });
       await loadSheetData();
     }
 
