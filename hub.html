@@ -81,7 +81,37 @@
     .pill-btn.accent { background: var(--accent); color: #0f172a; border-color: transparent; }
     .pill-btn.warn-dot { border-color: var(--warn); }
 
+    /* 單一大按鈕：Smart Life App */
+    .smartlife-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: #f8fafc;
+      text-decoration: none;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.25);
+    }
+    .smartlife-btn:active { transform: scale(0.98); opacity: 0.92; }
+    .smartlife-left { display: flex; align-items: center; gap: 12px; }
+    .smartlife-icon { font-size: 1.8rem; }
+    .smartlife-title { font-size: 1.2rem; }
+    .smartlife-sub { font-size: 0.8rem; opacity: 0.88; font-weight: 500; margin-top: 2px; }
+    .smartlife-arrow { font-size: 1.4rem; opacity: 0.9; }
+
     /* 天氣列 */
+    .section-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
     .weather-card {
       display: flex;
       justify-content: space-between;
@@ -98,48 +128,6 @@
       padding: 2px 7px;
       border-radius: 6px;
       display: none;
-    }
-
-    /* 主角：WiFi 拖板按鈕欄 */
-    .section-title {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .device-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    .device-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      gap: 4px;
-      min-height: 76px;
-      padding: 14px;
-      border-radius: 16px;
-      background: var(--btn);
-      border: 1px solid var(--card-border);
-      color: var(--text);
-      text-decoration: none;
-      font-weight: 700;
-    }
-    .device-btn:active { transform: scale(0.98); background: #334155; }
-    .device-icon { font-size: 1.5rem; }
-    .device-name { font-size: 1.05rem; }
-    .device-tag { font-size: 0.75rem; color: var(--muted); font-weight: 500; }
-    .device-btn.full {
-      grid-column: 1 / -1;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 58px;
     }
 
     /* 巴士卡片 */
@@ -189,32 +177,42 @@
       gap: 10px;
     }
     .drawer-head { display: flex; justify-content: space-between; align-items: center; }
-    .tabs { display: flex; gap: 5px; flex: 1; margin-right: 8px; }
+    .tabs { display: flex; gap: 6px; flex: 1; margin-right: 8px; }
     .tab-btn {
       flex: 1;
       background: rgba(255,255,255,0.06);
       color: var(--muted);
       border: 1px solid transparent;
       border-radius: 10px;
-      padding: 8px 4px;
-      font-size: 0.78rem;
+      padding: 8px 6px;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
     }
     .tab-btn.active { color: var(--accent); background: rgba(56,189,248,0.16); border-color: var(--accent); }
-    .list-scroll { overflow-y: auto; display: flex; flex-direction: column; gap: 7px; max-height: 46dvh; }
+    .filter-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .list-scroll { overflow-y: auto; display: flex; flex-direction: column; gap: 7px; max-height: 44dvh; }
     .list-row {
       display: flex; align-items: center; gap: 8px;
       background: rgba(255,255,255,0.04); border-radius: 10px; padding: 9px 10px; font-size: 0.9rem;
     }
     .list-row.urgent { border-left: 4px solid var(--danger); background: rgba(239,68,68,0.14); }
     .list-row.soon { border-left: 4px solid var(--warn); background: rgba(245,158,11,0.14); }
-    .list-row.done { opacity: 0.45; text-decoration: line-through; }
+    .list-row.done { opacity: 0.45; text-decoration: line-through; border-left: 4px solid var(--ok); }
     .list-main { flex: 1; }
+    .sub-date { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
     .check-btn, .qty-btn {
       width: 26px; height: 26px; border-radius: 7px;
       border: 1px solid var(--card-border); background: var(--btn); color: var(--text); font-weight: 700; cursor: pointer;
     }
+    .check-btn.checked { background: var(--ok); color: #052e16; border-color: transparent; }
     .qty-ctrl { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; }
     .qty-val { min-width: 26px; text-align: center; font-size: 0.84rem; color: var(--muted); font-variant-numeric: tabular-nums; }
     .badge { font-size: 0.76rem; padding: 3px 7px; border-radius: 6px; font-weight: 700; white-space: nowrap; }
@@ -246,52 +244,17 @@
       </div>
     </header>
 
-    <!-- WiFi 拖板按鈕欄 + 開啟 Smart Life App -->
-    <section class="card">
-      <div class="section-title">
-        <span>WiFi 拖板控制</span>
-        <span>Smart Life</span>
+    <!-- 只保留 Smart Life App 按鈕 -->
+    <a class="smartlife-btn" href="shortcuts://run-shortcut?name=OpenSmartLife">
+      <div class="smartlife-left">
+        <span class="smartlife-icon">🏠</span>
+        <div>
+          <div class="smartlife-title">打開 Smart Life</div>
+          <div class="smartlife-sub">操控 WiFi 拖板及智能裝置</div>
+        </div>
       </div>
-      <div class="device-grid">
-        <a class="device-btn" href="shortcuts://run-shortcut?name=Pot">
-          <span class="device-icon">🍲</span>
-          <span class="device-name">Pot</span>
-          <span class="device-tag">開關切換</span>
-        </a>
-        <a class="device-btn" href="shortcuts://run-shortcut?name=Egg">
-          <span class="device-icon">🥚</span>
-          <span class="device-name">Egg</span>
-          <span class="device-tag">開關切換</span>
-        </a>
-        <a class="device-btn" href="shortcuts://run-shortcut?name=Laptop">
-          <span class="device-icon">💻</span>
-          <span class="device-name">Laptop</span>
-          <span class="device-tag">開關切換</span>
-        </a>
-        <a class="device-btn" href="shortcuts://run-shortcut?name=Charger">
-          <span class="device-icon">🔋</span>
-          <span class="device-name">Charger</span>
-          <span class="device-tag">開關切換</span>
-        </a>
-        <a class="device-btn" href="shortcuts://run-shortcut?name=USB">
-          <span class="device-icon">🔌</span>
-          <span class="device-name">USB</span>
-          <span class="device-tag">開關切換</span>
-        </a>
-        <a class="device-btn" href="shortcuts://run-shortcut?name=StripAllOff" style="border-color:#ef4444;">
-          <span class="device-icon">⏻</span>
-          <span class="device-name">全關</span>
-          <span class="device-tag">WiFi 拖板</span>
-        </a>
-        <a class="device-btn full" href="shortcuts://run-shortcut?name=OpenSmartLife">
-          <span style="display:flex;align-items:center;gap:10px;">
-            <span class="device-icon">🏠</span>
-            <span class="device-name">打開 Smart Life App</span>
-          </span>
-          <span class="device-tag">管理所有插座</span>
-        </a>
-      </div>
-    </section>
+      <span class="smartlife-arrow">›</span>
+    </a>
 
     <!-- 天氣 -->
     <section class="card weather-card">
@@ -323,11 +286,16 @@
       <div class="drawer-head">
         <div class="tabs">
           <button class="tab-btn active" data-tab="fridge" onclick="switchTab('fridge')">雪櫃到期</button>
-          <button class="tab-btn" data-tab="home" onclick="switchTab('home')">家居到期</button>
+          <button class="tab-btn" data-tab="todo" onclick="switchTab('todo')">To-Do / 家居</button>
           <button class="tab-btn" data-tab="shopping" onclick="switchTab('shopping')">Shopping</button>
-          <button class="tab-btn" data-tab="todo" onclick="switchTab('todo')">To-Do</button>
         </div>
         <button class="pill-btn" type="button" onclick="closeDrawer()">✕</button>
+      </div>
+      <div class="filter-row">
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+          <input type="checkbox" id="showCompleted" onchange="renderList()" />
+          顯示已完成項目
+        </label>
       </div>
       <div class="list-scroll" id="listContent"></div>
       <form class="add-bar" id="addForm" onsubmit="handleAdd(event)">
@@ -351,7 +319,7 @@
 
     const stopNameCache = {};
     let currentTab = "fridge";
-    let sheetData = { fridge: [], home: [], shopping: [], todo: [] };
+    let sheetData = { fridge: [], todo: [], shopping: [] };
 
     function openDrawer() {
       document.getElementById("drawerBackdrop").classList.add("open");
@@ -440,7 +408,7 @@
     function parseExpiryDate(dateStr) {
       if (!dateStr) return null;
       const s = String(dateStr).trim();
-      if (!s || /^(expiry|date)$/i.test(s)) return null;
+      if (!s || /^(due|expiry|date)$/i.test(s)) return null;
       let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
       if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
       m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
@@ -471,16 +439,9 @@
     }
 
     function updateExpireBadge() {
-      const fridgeRows = (sheetData.fridge || []).filter(f => {
-        const item = String(f.item || "").trim().toLowerCase();
-        const qty = String(f.qty || "").trim().toLowerCase();
-        return item && !(item === "item" && qty === "qty");
-      });
-      const homeRows = (sheetData.home || []).filter(h => String(h.item || "").trim());
-      const urgent = [...fridgeRows, ...homeRows].filter(x => {
-        const d = daysUntil(x.expiry);
-        return d !== null && d <= 3;
-      }).length;
+      const activeFridge = (sheetData.fridge || []).filter(f => !f.completed && daysUntil(f.expiry) !== null && daysUntil(f.expiry) <= 3);
+      const activeTodo = (sheetData.todo || []).filter(t => !t.completed && daysUntil(t.expiry) !== null && daysUntil(t.expiry) <= 3);
+      const urgent = activeFridge.length + activeTodo.length;
       document.getElementById("expireCount").textContent = urgent > 0 ? `(${urgent})` : "";
     }
 
@@ -488,16 +449,16 @@
       currentTab = tab;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
       document.getElementById("addQty").style.display = tab === "fridge" ? "block" : "none";
-      document.getElementById("addDate").style.display = (tab === "fridge" || tab === "home") ? "block" : "none";
+      document.getElementById("addDate").style.display = (tab === "fridge" || tab === "todo") ? "block" : "none";
       document.getElementById("addInput").placeholder =
         tab === "fridge" ? "食材名稱..." :
-        tab === "home" ? "例：濾水芯到期更換" :
-        tab === "shopping" ? "想買的物品..." : "待辦事項...";
+        tab === "todo" ? "待辦／家居到期（例：濾水芯更換）" : "想買的物品...";
       renderList();
     }
 
     function sortByExpiry(rows) {
       return [...rows].sort((a, b) => {
+        if (Boolean(a.completed) !== Boolean(b.completed)) return a.completed ? 1 : -1;
         const da = daysUntil(a.expiry), db = daysUntil(b.expiry);
         if (da === null && db === null) return 0;
         if (da === null) return 1;
@@ -508,54 +469,53 @@
 
     function renderList() {
       const el = document.getElementById("listContent");
+      const showCompleted = document.getElementById("showCompleted").checked;
+
       if (currentTab === "fridge") {
-        const rows = sortByExpiry((sheetData.fridge || []).filter(f => {
-          const item = String(f.item || "").trim().toLowerCase();
-          const qty = String(f.qty || "").trim().toLowerCase();
-          return item && !(item === "item" && qty === "qty");
-        }));
+        const rows = sortByExpiry((sheetData.fridge || []).filter(f => showCompleted || !f.completed));
         el.innerHTML = rows.map(f => {
           const d = daysUntil(f.expiry);
-          const cls = d === null ? "" : d <= 1 ? "urgent" : d <= 3 ? "soon" : "";
+          const cls = f.completed ? "done" : d === null ? "" : d <= 1 ? "urgent" : d <= 3 ? "soon" : "";
           const badgeCls = d === null ? "ok" : d <= 1 ? "danger" : d <= 3 ? "warn" : "ok";
-          const txt = d === null ? "無到期日" : d < 0 ? `過期 ${Math.abs(d)}日` : d === 0 ? "今日到期" : `剩 ${d} 日`;
+          const txt = f.completed ? "已完成" : d === null ? "無到期日" : d < 0 ? `過期 ${Math.abs(d)}日` : d === 0 ? "今日到期" : `剩 ${d} 日`;
           const qtyNum = Math.max(1, parseInt(f.qty, 10) || 1);
           return `
             <div class="list-row ${cls}">
               <div class="list-main">
                 ${f.item}
+                ${f.completed ? "" : `
                 <span class="qty-ctrl">
                   <button class="qty-btn" type="button" onclick="changeQty(${f.row}, ${qtyNum - 1})">−</button>
                   <span class="qty-val">×${qtyNum}</span>
                   <button class="qty-btn" type="button" onclick="changeQty(${f.row}, ${qtyNum + 1})">+</button>
-                </span>
+                </span>`}
               </div>
               <span class="badge ${badgeCls}">${txt}</span>
-              <button class="check-btn" type="button" onclick="completeItem('fridge', ${f.row})">✓</button>
+              <button class="check-btn ${f.completed ? "checked" : ""}" type="button" onclick="toggleComplete('fridge', ${f.row}, ${!f.completed})">✓</button>
             </div>`;
         }).join("") || `<div style="color:var(--muted);">雪櫃暫無紀錄</div>`;
-      } else if (currentTab === "home") {
-        const rows = sortByExpiry((sheetData.home || []).filter(h => String(h.item || "").trim()));
-        el.innerHTML = rows.map(h => {
-          const d = daysUntil(h.expiry);
-          const cls = d === null ? "" : d <= 3 ? "urgent" : d <= 14 ? "soon" : "";
-          const badgeCls = d === null ? "ok" : d <= 3 ? "danger" : d <= 14 ? "warn" : "ok";
-          const txt = d === null ? "無到期日" : d < 0 ? `過期 ${Math.abs(d)}日` : d === 0 ? "今日到期" : `剩 ${d} 日`;
+      } else if (currentTab === "todo") {
+        const rows = sortByExpiry((sheetData.todo || []).filter(t => showCompleted || !t.completed));
+        el.innerHTML = rows.map(t => {
+          const d = daysUntil(t.expiry);
+          const cls = t.completed ? "done" : d === null ? "" : d <= 3 ? "urgent" : d <= 14 ? "soon" : "";
+          const badgeCls = t.completed ? "ok" : d === null ? "ok" : d <= 3 ? "danger" : d <= 14 ? "warn" : "ok";
+          const txt = t.completed ? "已完成" : d === null ? "" : d < 0 ? `過期 ${Math.abs(d)}日` : d === 0 ? "今日到期" : `剩 ${d} 日`;
           return `
             <div class="list-row ${cls}">
+              <button class="check-btn ${t.completed ? "checked" : ""}" type="button" onclick="toggleComplete('todo', ${t.row}, ${!t.completed})">${t.completed ? "✓" : ""}</button>
               <div class="list-main">
-                ${h.item}
-                ${h.expiry ? `<div style="font-size:0.78rem;color:var(--muted);">${h.expiry}</div>` : ""}
+                ${t.item}
+                ${t.expiry ? `<div class="sub-date">${t.expiry}</div>` : ""}
               </div>
-              <span class="badge ${badgeCls}">${txt}</span>
-              <button class="check-btn" type="button" onclick="completeItem('home', ${h.row})">✓</button>
+              ${txt ? `<span class="badge ${badgeCls}">${txt}</span>` : ""}
             </div>`;
-        }).join("") || `<div style="color:var(--muted);">暫無家居到期項目</div>`;
+        }).join("") || `<div style="color:var(--muted);">目前無待辦項目</div>`;
       } else {
-        const items = sheetData[currentTab] || [];
+        const items = (sheetData.shopping || []).filter(i => showCompleted || !i.completed);
         el.innerHTML = items.map(i => `
-          <div class="list-row ${i.done ? "done" : ""}">
-            <button class="check-btn" type="button" onclick="completeItem('${currentTab}', ${i.row})">${i.done ? "✓" : ""}</button>
+          <div class="list-row ${i.completed ? "done" : ""}">
+            <button class="check-btn ${i.completed ? "checked" : ""}" type="button" onclick="toggleComplete('shopping', ${i.row}, ${!i.completed})">${i.completed ? "✓" : ""}</button>
             <div class="list-main">${i.item}</div>
           </div>`).join("") || `<div style="color:var(--muted);">目前無項目</div>`;
       }
@@ -573,7 +533,7 @@
         sheet: currentTab,
         item: val,
         qty: currentTab === "fridge" ? String(Math.max(1, parseInt(qtyInput.value, 10) || 1)) : "",
-        expiry: (currentTab === "fridge" || currentTab === "home") ? (dateInput.value || "") : ""
+        expiry: (currentTab === "fridge" || currentTab === "todo") ? (dateInput.value || "") : ""
       };
       input.value = "";
       qtyInput.value = "1";
@@ -583,7 +543,7 @@
     }
 
     async function changeQty(row, nextQty) {
-      if (nextQty <= 0) return completeItem("fridge", row);
+      if (nextQty <= 0) return toggleComplete("fridge", row, true);
       const target = (sheetData.fridge || []).find(x => x.row === row);
       if (target) target.qty = String(nextQty);
       renderList();
@@ -591,8 +551,16 @@
       await loadSheetData();
     }
 
-    async function completeItem(sheet, row) {
-      await fetch(CONFIG.SHEET_API_URL, { method: "POST", body: JSON.stringify({ action: "delete", sheet, row }) });
+    async function toggleComplete(sheet, row, completed) {
+      const list = sheetData[sheet] || [];
+      const target = list.find(x => x.row === row);
+      if (target) target.completed = completed;
+      updateExpireBadge();
+      renderList();
+      await fetch(CONFIG.SHEET_API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "toggleComplete", sheet, row, completed })
+      });
       await loadSheetData();
     }
 
